@@ -181,6 +181,7 @@ function openSettings() {
   $("settingsCancel").hidden = $("forget").hidden = !config;
   $("installHint").hidden = navigator.standalone !== false;
   $("settingsError").textContent = "";
+  $("dark").checked = window.remDark.get();
   $("settings").showModal();
 }
 $("settings").oncancel = (e) => { if (!config) e.preventDefault(); };
@@ -218,6 +219,7 @@ $("forget").onclick = () => {
   store.clear();
   location.reload();
 };
+$("dark").onchange = (e) => window.remDark.set(e.target.checked);
 $("gear").onclick = openSettings;
 $("status").onclick = runSync;
 

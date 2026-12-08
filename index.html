@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="light only">
 <meta name="theme-color" content="#f3efe4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="リマインダー">
@@ -15,6 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
+<script src="view.js"></script>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
@@ -25,9 +25,9 @@
   <button id="gear" type="button">設定</button>
 </header>
 <p id="error" role="alert" hidden></p>
-<textarea id="memoTop" class="memo" rows="2" maxlength="20000" aria-label="上部のメモ" placeholder="メモ（全端末に同期。パスワードは書かない）"></textarea>
+<textarea id="memoTop" class="memo" rows="2" maxlength="20000" aria-label="上部のメモ"></textarea>
 <main id="list"></main>
-<textarea id="memoBottom" class="memo" rows="2" maxlength="20000" aria-label="下部のメモ" placeholder="メモ（全端末に同期。パスワードは書かない）"></textarea>
+<textarea id="memoBottom" class="memo" rows="2" maxlength="20000" aria-label="下部のメモ"></textarea>
 
 <form id="addForm" autocomplete="off">
   <select id="addSection" aria-label="追加先"></select>
@@ -55,6 +55,7 @@
     <p class="hint">トークンはこの端末だけに保存し、GitHub 以外には送りません。</p>
     <p id="settingsError" role="alert"></p>
     <div class="actions"><button id="settingsCancel" type="button">閉じる</button><button id="save" class="main" type="submit">接続</button></div>
+    <label class="switch">ダークモード<input id="dark" type="checkbox" role="switch"></label>
     <div class="actions sub"><button id="forget" class="danger" type="button">この端末から消去</button></div>
   </form>
 </dialog>
