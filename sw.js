@@ -1,5 +1,5 @@
 // 画面のファイルだけを控える。GitHub API の応答やトークンには触らない。
-const CACHE = "rem-shell-6e17332e16e3";
+const CACHE = "rem-shell-7e32805c9985";
 const SHELL = ["./", "./style.css", "./app.js", "./core.js", "./github.js", "./memo.js", "./view.js", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
