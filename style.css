@@ -57,3 +57,5 @@ dialog p { font-size: 14px; margin: 10px 0 0; }
 .actions .danger { color: var(--danger) !important; }
 button:disabled { opacity: .5; }
 .actions.sub:has(> :only-child[hidden]) { display: none; }
+.memo { display: block; margin: 10px 0 0; resize: none; overflow: hidden; line-height: 1.5; }
+#memoBottom { margin-top: 22px; }

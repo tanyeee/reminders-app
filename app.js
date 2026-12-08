@@ -1,4 +1,5 @@
 import { DEFAULT_SECTIONS, cleanText, fold, parseOps, randomHex, visible } from "./core.js";
+import { memoField } from "./memo.js";
 import { DEVICE, explain, sync } from "./github.js";
 
 const $ = (id) => document.getElementById(id);
@@ -123,6 +124,7 @@ function render() {
     return sec;
   }));
   fillSections($("addSection"), $("addSection").value || store.get("section", DEFAULT_SECTIONS[0]));
+  memos.forEach((m) => m.update());
   renderStatus();
 }
 
@@ -164,6 +166,10 @@ $("editDelete").onclick = () => {
   if (confirm(`「${state.items.get(editing).text}」を削除しますか？`) && record(["delete", editing])) $("editor").close();
 };
 $("editCancel").onclick = () => $("editor").close();
+
+// ---------------------------------------------------------------- 上と下のメモ
+const memos = [["memoTop", "memo-top"], ["memoBottom", "memo-bottom"]].map(([id, target]) =>
+  memoField($(id), () => state.memos[target], (text) => record(["memo", target, { text }])));
 
 // ---------------------------------------------------------------- 設定
 function openSettings() {
@@ -218,8 +224,10 @@ $("status").onclick = runSync;
 // ---------------------------------------------------------------- 起動
 document.addEventListener("visibilitychange", () => {
   // 隠れるときは待たずに送り、戻ったときは最新を取りにいく
+  if (document.hidden) memos.forEach((m) => m.flush());
   if (!document.hidden || outbox().length) runSync(); else clearTimeout(timer);
 });
+addEventListener("pagehide", () => memos.forEach((m) => m.flush()));
 addEventListener("online", runSync);
 refold();
 render();

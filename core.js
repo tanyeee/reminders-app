@@ -5,7 +5,7 @@ export const DEFAULT_SECTIONS = [
   "3Dプリンターで作りたいもの", "事務処理", "購入", "その他",
 ];
 const DONE_VISIBLE_DAYS = 14;
-const VALID_OPS = new Set(["add", "edit", "check", "uncheck", "move", "delete"]);
+const VALID_OPS = new Set(["add", "edit", "check", "uncheck", "move", "delete", "memo"]);
 const TS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{1,6}Z$/;
 
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -61,11 +61,14 @@ function apply(items, sections, op) {
 export function fold(input) {
   const ops = [...input].sort((a, b) => cmp(a.ts, b.ts) || cmp(a.device, b.device) || cmp(a.id, b.id));
   const items = new Map(), pending = new Map(), sections = [...DEFAULT_SECTIONS], seen = new Set();
+  const memos = { "memo-top": "", "memo-bottom": "" };
   for (const op of ops) {
     if (seen.has(op.id)) continue;
     seen.add(op.id);
     const t = op.target;
-    if (op.op === "add") {
+    if (op.op === "memo") {          // 全文を置き換える。新しいほうを採る
+      if (Object.hasOwn(memos, t) && typeof op.payload?.text === "string") memos[t] = op.payload.text;
+    } else if (op.op === "add") {
       if (items.has(t)) continue;
       const p = op.payload || {}, sec = p.section || DEFAULT_SECTIONS[0];
       if (!sections.includes(sec)) sections.push(sec);
@@ -83,7 +86,7 @@ export function fold(input) {
       pending.get(t).push(op);
     }
   }
-  return { items, sections, latest: ops.length ? ops[ops.length - 1].ts : null };
+  return { items, sections, memos, latest: ops.length ? ops[ops.length - 1].ts : null };
 }
 
 // セクションごとの表示項目。完了から14日を過ぎたものは出さない。
@@ -102,6 +105,9 @@ export function visible(state) {
 
 // bin/rem の clean_text と同じく空白をまとめる。Python の splitlines が行区切りとみなす文字も除く。
 export const cleanText = (s) => s.replace(/[\s\x1c-\x1f\x85]+/g, " ").trim();
+
+// bin/rem の clean_memo と同じ。改行は残す。
+export const cleanMemo = (s) => s.replace(/\r\n|[\r\v\f\x1c-\x1e\x85\u2028\u2029]/g, "\n").trimEnd();
 
 export function randomHex(chars) {
   const b = crypto.getRandomValues(new Uint8Array(chars / 2));
