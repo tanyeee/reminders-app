@@ -1,0 +1,59 @@
+:root {
+  color-scheme: light only;
+  --bg: #f3efe4; --card: #fbf8f0; --line: #ddd6c5; --ink: #33302a; --dim: #716a5c;
+  --accent: #2f6b5e; --warn: #9a4a16; --danger: #a5352b;
+  font: 17px/1.45 -apple-system, "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0 auto; max-width: 640px; color: var(--ink); padding: 0 max(16px, env(safe-area-inset-right)) calc(132px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; touch-action: manipulation; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 4px; background: var(--bg); padding: calc(8px + env(safe-area-inset-top)) 0 4px; }
+#top h1 { font-size: 22px; margin: 0 auto 0 0; }
+#top button { min-height: 44px; padding: 0 8px; font-size: 14px; color: var(--dim); white-space: nowrap; }
+#top #gear { color: var(--accent); padding-right: 0; }
+#status.warn { color: var(--warn) !important; font-weight: 600; }
+#error { margin: 4px 0 8px; padding: 10px 12px; border-radius: 10px; background: #f6e3d2; color: #7a3a10; font-size: 14px; }
+
+section { margin-top: 14px; }
+section header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+h2 { font-size: 16px; margin: 0; }
+section.empty { margin-top: 0; }
+section.empty h2 { color: var(--dim); font-weight: 500; }
+.plus { width: 44px; height: 44px; margin-right: -10px; color: var(--accent); font-size: 20px; }
+ul { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+li { display: flex; align-items: flex-start; }
+li + li { border-top: 1px solid var(--line); }
+.text { flex: 1; min-width: 0; text-align: left; padding: 11px 14px 11px 0; overflow-wrap: anywhere; user-select: text; }
+.note .text { padding-left: 14px; }
+.check { flex: none; width: 48px; height: 47px; display: grid; place-items: center; }
+.check::before { content: ""; width: 23px; height: 23px; border: 1.6px solid #8f8775; border-radius: 50%; }
+.check[aria-checked="true"]::before { content: "✓"; display: grid; place-items: center; background: var(--accent); border-color: var(--accent); color: #fff; font-size: 14px; font-weight: 700; line-height: 1; }
+.done .text { color: var(--dim); text-decoration: line-through; }
+
+#addForm { position: fixed; inset: auto 0 0; background: #e9e3d3; border-top: 1px solid var(--line); padding: 8px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+#addForm > * { max-width: 608px; margin: 0 auto; }
+#addForm select { display: block; width: 100%; min-height: 40px; border: 0; background: none; color: var(--accent); }
+#addForm div { display: flex; gap: 8px; }
+input, textarea, dialog select { width: 100%; min-height: 46px; padding: 9px 12px; border: 1px solid #c9c0ab; border-radius: 10px; background: var(--card); }
+#addForm button, .main { flex: none; min-height: 46px; padding: 0 18px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; }
+
+dialog { width: min(94vw, 480px); border: 1px solid var(--line); border-radius: 16px; padding: 18px; background: var(--bg); color: var(--ink); margin: calc(24px + env(safe-area-inset-top)) auto auto; }
+dialog::backdrop { background: rgb(60 54 42 / .35); }
+dialog label { display: block; margin-top: 12px; font-size: 14px; color: var(--dim); }
+dialog label > * { display: block; margin-top: 4px; font-size: 17px; color: var(--ink); }
+dialog p { font-size: 14px; margin: 10px 0 0; }
+.hint { color: var(--dim); }
+#installHint { padding: 10px 12px; border-radius: 10px; background: #e3eadf; }
+#settingsError { color: var(--warn); min-height: 1.45em; }
+.actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.actions button { min-height: 46px; padding: 0 16px; }
+.actions.sub { justify-content: space-between; border-top: 1px solid var(--line); padding-top: 8px; }
+.actions.sub button { padding: 0 4px; color: var(--accent); }
+.actions .danger { color: var(--danger) !important; }
+button:disabled { opacity: .5; }
+.actions.sub:has(> :only-child[hidden]) { display: none; }
