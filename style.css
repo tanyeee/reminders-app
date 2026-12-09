@@ -72,3 +72,13 @@ dialog .switch { display: flex; align-items: center; justify-content: space-betw
 .switch input::before { content: ""; display: block; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .switch input:checked { background: var(--accent); }
 .switch input:checked::before { transform: translateX(20px); }
+dialog .wide { display: none; }
+/* パソコンの広い画面では2段。スマホの横向きは対象外（hover できる端末だけ） */
+@media (min-width: 760px) and (hover: hover) {
+  dialog .wide { display: flex; }
+  :root:not(.single) body { max-width: 1152px; }
+  :root:not(.single) #addForm > * { max-width: 1120px; }
+  :root:not(.single) main { columns: 2; column-gap: 28px; margin-top: 8px; }
+  :root:not(.single) section { break-inside: avoid; margin-top: 0; padding-bottom: 12px; }
+  :root:not(.single) section.empty { padding-bottom: 0; }
+}

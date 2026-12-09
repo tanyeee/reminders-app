@@ -181,7 +181,8 @@ function openSettings() {
   $("settingsCancel").hidden = $("forget").hidden = !config;
   $("installHint").hidden = navigator.standalone !== false;
   $("settingsError").textContent = "";
-  $("dark").checked = window.remDark.get();
+  $("dark").checked = window.remView.get("dark");
+  $("double").checked = !window.remView.get("single");
   $("settings").showModal();
 }
 $("settings").oncancel = (e) => { if (!config) e.preventDefault(); };
@@ -219,7 +220,8 @@ $("forget").onclick = () => {
   store.clear();
   location.reload();
 };
-$("dark").onchange = (e) => window.remDark.set(e.target.checked);
+$("dark").onchange = (e) => window.remView.set("dark", e.target.checked);
+$("double").onchange = (e) => window.remView.set("single", !e.target.checked);
 $("gear").onclick = openSettings;
 $("status").onclick = runSync;
 
