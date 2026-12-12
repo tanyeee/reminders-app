@@ -120,26 +120,61 @@ const memos = [["memoTop", "memo-top"], ["memoBottom", "memo-bottom"]].map(([id,
   memoField($(id), () => state.memos[target], (text) => record(["memo", target, { text }])));
 
 // ---------------------------------------------------------------- 設定
+const settings = $("settings");
 function openSettings() {
+  $("pace").checked = window.remView.get("pace");
+  $("dark").checked = window.remView.get("dark");
+  $("double").checked = !window.remView.get("single");
+  $("settingsCancel").hidden = !config;
+  settings.showModal();
+  settings.scrollTop = 0;
+  if (!config) openConnection();
+}
+
+// 通常の設定には認証欄を置かず、接続変更中だけ生成する。
+function openConnection() {
+  const pane = $("connectionPane");
+  pane.replaceChildren($("connectionTemplate").content.cloneNode(true));
+  $("settingsHome").hidden = true;
+  pane.hidden = false;
+  settings.setAttribute("aria-labelledby", "connectionTitle");
+  settings.scrollTop = 0;
+  $("connectionTitle").focus({ preventScroll: true });
+  $("back").onclick = closeConnection;
+  $("settingsForm").onsubmit = saveConnection;
+  $("forget").onclick = forgetDevice;
+  $("save").textContent = config ? "確認して保存" : "接続";
   const owner = location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] : "";
   $("repo").value = config?.repo || (owner ? `${owner}/reminders` : "");
   $("token").value = "";
   $("token").required = !config;
   $("token").placeholder = config ? "変更するときだけ入力" : "github_pat_…";
-  $("settingsCancel").hidden = $("forget").hidden = !config;
+  $("forget").hidden = !config;
   $("installHint").hidden = navigator.standalone !== false;
-  $("settingsError").textContent = "";
-  $("pace").checked = window.remView.get("pace");
-  $("dark").checked = window.remView.get("dark");
-  $("double").checked = !window.remView.get("single");
-  $("settings").showModal();
 }
-$("settings").oncancel = (e) => { if (!config) e.preventDefault(); };
-$("settingsCancel").onclick = () => $("settings").close();
-$("settingsForm").onsubmit = async (e) => {
+
+function closeConnection() {
+  if ($("save")?.disabled) return;
+  $("connectionPane").hidden = true;
+  $("connectionPane").replaceChildren();
+  $("settingsHome").hidden = false;
+  settings.setAttribute("aria-labelledby", "prefsTitle");
+  settings.scrollTop = 0;
+  if (settings.open) $("connection").focus({ preventScroll: true });
+}
+$("connection").onclick = openConnection;
+settings.oncancel = e => {
+  if (!$("connectionPane").hidden) {
+    e.preventDefault();
+    closeConnection();
+  } else if (!config) e.preventDefault();
+};
+settings.onclose = closeConnection;
+$("settingsCancel").onclick = () => settings.close();
+async function saveConnection(e) {
   e.preventDefault();
   const next = { repo: $("repo").value.trim(), token: $("token").value.trim() || config?.token };
-  $("save").disabled = true;
+  $("back").disabled = $("forget").disabled = $("save").disabled = true;
   $("settingsError").textContent = "確認中…";
   try {
     // 別のリポジトリの控えと未送信分を混ぜない
@@ -161,15 +196,15 @@ $("settingsForm").onsubmit = async (e) => {
     $("settingsError").textContent = err.message === "未送信"
       ? "未送信の操作があるため、リポジトリを変更できません。" : explain(err);
   } finally {
-    $("save").disabled = false;
+    $("back").disabled = $("forget").disabled = $("save").disabled = false;
   }
-};
-$("forget").onclick = () => {
+}
+function forgetDevice() {
   const n = outbox().length;
   if (!confirm(`この端末からトークンとデータを消しますか？${n ? `\n未送信の${n}件は失われます。` : "\nGitHub 上のデータは残ります。"}`)) return;
   store.clear();
   location.reload();
-};
+}
 $("pace").onchange = e => window.remView.set("pace", e.target.checked);
 $("dark").onchange = (e) => window.remView.set("dark", e.target.checked);
 $("double").onchange = (e) => window.remView.set("single", !e.target.checked);

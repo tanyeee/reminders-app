@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="rem-build" content="rem-shell-6ab601a7b165">
+<meta name="rem-build" content="rem-shell-ea0d583061c0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
@@ -39,26 +39,42 @@
 <main id="list"></main>
 <textarea id="memoBottom" class="memo" rows="1" placeholder="メモ…" maxlength="20000" aria-label="下部のメモ"></textarea>
 
-
-
-
-
-<dialog id="settings" aria-label="設定">
+<dialog id="settings" aria-labelledby="prefsTitle">
+  <div id="settingsHome">
+    <div class="prefsHead">
+      <h2 id="prefsTitle" tabindex="-1" autofocus>設定</h2>
+      <button id="settingsCancel" type="button">完了</button>
+    </div>
+    <div class="prefsGroup">
+      <label class="switch">ダークモード<input id="dark" type="checkbox" role="switch"></label>
+      <label class="switch">週間ペースを表示<input id="pace" type="checkbox" role="switch"></label>
+      <label class="switch wide">2段で表示<input id="double" type="checkbox" role="switch"></label>
+    </div>
+    <div class="prefsGroup">
+      <button id="checkUpdate" type="button">画面の更新を確認</button>
+      <p id="updateStatus" role="status"></p>
+    </div>
+    <div class="prefsGroup">
+      <button id="connection" type="button">GitHub接続設定<span aria-hidden="true">›</span></button>
+    </div>
+    <small id="build"></small>
+  </div>
+  <div id="connectionPane" hidden></div>
+</dialog>
+<template id="connectionTemplate">
   <form id="settingsForm" autocomplete="off">
-    <h2>GitHub との接続</h2>
+    <div class="prefsHead">
+      <h2 id="connectionTitle" tabindex="-1">GitHub接続設定</h2>
+      <button id="back" type="button">戻る</button>
+    </div>
     <p id="installHint" hidden>先に共有ボタンから「ホーム画面に追加」し、ホーム画面のアイコンから開いて設定してください。Safari で入れた設定は引き継がれません。</p>
-    <label>データのリポジトリ<input id="repo" type="text" required pattern="[A-Za-z0-9\-]+/[A-Za-z0-9._\-]+" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ユーザー名/reminders"></label>
+    <label>リポジトリ<input id="repo" type="text" required pattern="[A-Za-z0-9\-]+/[A-Za-z0-9._\-]+" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ユーザー名/reminders"></label>
     <label>アクセストークン<input id="token" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <p class="hint">トークンはこの端末だけに保存し、GitHub 以外には送りません。</p>
     <p id="settingsError" role="alert"></p>
-    <div class="actions"><button id="settingsCancel" type="button">閉じる</button><button id="save" class="main" type="submit">接続</button></div>
-    <label class="switch">ダークモード<input id="dark" type="checkbox" role="switch"></label>
-    <label class="switch">週間ペースを表示<input id="pace" type="checkbox" role="switch"></label>
-    <label class="switch wide">2段で表示<input id="double" type="checkbox" role="switch"></label>
-    <div class="actions sub"><button id="checkUpdate" type="button">画面の更新を確認</button><small id="build"></small></div>
-    <p id="updateStatus" role="status"></p>
-    <div class="actions sub"><button id="forget" class="danger" type="button">この端末から消去</button></div>
+    <div class="actions"><button id="save" class="main" type="submit">接続</button></div>
+    <button id="forget" class="danger" type="button">この端末から消去</button>
   </form>
-</dialog>
+</template>
 </body>
 </html>

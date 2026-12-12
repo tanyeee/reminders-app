@@ -47,17 +47,11 @@ dialog label > * { display: block; margin-top: 4px; font-size: 17px; color: var(
 dialog p { font-size: 14px; margin: 10px 0 0; }
 .hint { color: var(--dim); }
 #installHint { padding: 10px 12px; border-radius: 10px; background: var(--hint-bg); }
-#settingsError { color: var(--warn); min-height: 1.45em; }
 .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .actions button { min-height: 46px; padding: 0 16px; }
-.actions.sub { justify-content: space-between; border-top: 1px solid var(--line); padding-top: 8px; }
-.actions.sub button { padding: 0 4px; color: var(--accent); }
-.actions .danger { color: var(--danger) !important; }
 button:disabled { opacity: .5; }
-.actions.sub:has(> :only-child[hidden]) { display: none; }
 .memo { display: block; margin: 3px 0 0; resize: none; overflow: hidden; line-height: 1.5; }
 #memoBottom { margin-top: 22px; }
-dialog .switch { display: flex; align-items: center; justify-content: space-between; min-height: 46px; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 17px; color: var(--ink); }
 .switch input { flex: none; appearance: none; -webkit-appearance: none; width: 51px; min-height: 0; height: 31px; margin: 0; padding: 2px; border: 0; border-radius: 16px; background: var(--ring); }
 .switch input::before { content: ""; display: block; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .switch input:checked { background: var(--accent); }
@@ -72,9 +66,6 @@ dialog .wide { display: none; }
   :root:not(.single) section.empty { padding-bottom: 0; }
 }
 #usage { margin-top:calc(6px + env(safe-area-inset-top)); }
-#settings { max-height:calc(100dvh - 48px - env(safe-area-inset-top)); overflow:auto; }
-#build { align-self:center; color:var(--dim); font-size:12px; }
-#updateStatus { color:var(--dim); margin:0; }
 
 /* スマホは追加欄を見出しから開く。デスクトップの常設入力欄は維持する。 */
 @media (max-width: 759px), (hover: none) {
@@ -144,3 +135,39 @@ dialog .wide { display: none; }
   #usage #top small:not(.old) { display: none; }
   #usage .meter { gap: 4px; }
 }
+
+/* 設定の先頭は文字入力を伴わない見出し。接続変更だけを別画面にする。 */
+#settings {
+  width: min(92vw, 380px);
+  height: fit-content;
+  max-height: 86vh;
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px);
+  margin: auto;
+  padding: 10px 14px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 16px;
+  line-height: 22px;
+}
+.prefsHead { display: flex; align-items: center; justify-content: space-between; padding-left: 8px; }
+.prefsHead h2 { font-size: 18px; font-weight: 600; outline: none; }
+.prefsHead button { min-width: 48px; min-height: 44px; color: var(--accent); font-weight: 600; }
+.prefsGroup { margin-top: 8px; background: var(--card); border-radius: 12px; overflow: hidden; }
+.prefsGroup > button, dialog .switch {
+  width: 100%; min-height: 48px; margin: 0; padding: 6px 12px;
+  justify-content: space-between; align-items: center; gap: 8px;
+  color: var(--ink); font: inherit; text-align: left;
+}
+.prefsGroup > button, dialog .switch:not(.wide) { display: flex; }
+.switch + .switch { border-top: 1px solid var(--line); }
+.prefsGroup button:active { background: var(--bar); }
+.prefsGroup button:focus-visible { outline-offset: -3px; }
+#connection span { color: var(--dim); font-size: 22px; }
+#checkUpdate { color: var(--accent); }
+#updateStatus { margin: -4px 12px 0; padding-bottom: 10px; color: var(--dim); font-size: 13px; line-height: 18px; }
+#updateStatus:empty, #settingsError:empty { display: none; }
+#build { display: block; color: var(--dim); font-size: 12px; text-align: center; margin-top: 10px; }
+#settingsError { color: var(--warn); }
+#settingsForm input { font-size: 16px; }
+#save { width: 100%; }
+#forget { display: block; margin: 14px auto 0; min-height: 44px; width: 100%; border-top: 1px solid var(--line); color: var(--danger); font-size: 14px; }
