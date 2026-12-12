@@ -17,6 +17,7 @@
 <script src="view.js"></script>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
+<link rel="stylesheet" href="./notebook.css">
 </head>
 <body>
 <header id="top">
@@ -25,26 +26,19 @@
   <button id="gear" type="button">設定</button>
 </header>
 <p id="error" role="alert" hidden></p>
-<textarea id="memoTop" class="memo" rows="2" maxlength="20000" aria-label="上部のメモ"></textarea>
+<details id="usage" open>
+  <summary>週間使用率 <small></small></summary>
+  <div class="windows"></div>
+  <div class="caption">右端はリセット予定 <button type="button" aria-expanded="false">詳細</button></div>
+  <div class="extra" hidden></div>
+</details>
+<textarea id="memoTop" class="memo" rows="1" placeholder="メモ…" maxlength="20000" aria-label="上部のメモ"></textarea>
 <main id="list"></main>
-<textarea id="memoBottom" class="memo" rows="2" maxlength="20000" aria-label="下部のメモ"></textarea>
+<textarea id="memoBottom" class="memo" rows="1" placeholder="メモ…" maxlength="20000" aria-label="下部のメモ"></textarea>
 
-<form id="addForm" autocomplete="off">
-  <select id="addSection" aria-label="追加先"></select>
-  <div>
-    <input id="addText" type="text" placeholder="追加する内容" aria-label="追加する内容" enterkeyhint="done">
-    <button type="submit">追加</button>
-  </div>
-</form>
 
-<dialog id="editor" aria-label="項目の編集">
-  <form id="editForm" autocomplete="off">
-    <label>内容<textarea id="editText" rows="3" required></textarea></label>
-    <label>セクション<select id="editSection"></select></label>
-    <div class="actions"><button id="editCancel" type="button">やめる</button><button class="main" type="submit">保存</button></div>
-    <div class="actions sub"><button id="editTop" type="button">先頭へ移動</button><button id="editDelete" class="danger" type="button">削除</button></div>
-  </form>
-</dialog>
+
+
 
 <dialog id="settings" aria-label="設定">
   <form id="settingsForm" autocomplete="off">
@@ -56,6 +50,7 @@
     <p id="settingsError" role="alert"></p>
     <div class="actions"><button id="settingsCancel" type="button">閉じる</button><button id="save" class="main" type="submit">接続</button></div>
     <label class="switch">ダークモード<input id="dark" type="checkbox" role="switch"></label>
+    <label class="switch">週間ペースを表示<input id="pace" type="checkbox" role="switch"></label>
     <label class="switch wide">2段で表示<input id="double" type="checkbox" role="switch"></label>
     <div class="actions sub"><button id="forget" class="danger" type="button">この端末から消去</button></div>
   </form>

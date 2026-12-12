@@ -12,4 +12,4 @@ window.remView = {
     window.dispatchEvent(new Event("resize"));      // メモ欄の高さを合わせ直す
   },
 };
-for (const key of ["dark", "single"]) window.remView.apply(key, window.remView.get(key));
+for (const key of ["dark", "single", "pace"]) window.remView.apply(key, window.remView.get(key));

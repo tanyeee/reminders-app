@@ -80,3 +80,12 @@ export function explain(e) {
   }
   return "GitHub につながりません。つながったときに自動で送ります。";
 }
+
+// 使用量の失敗はリマインダーの送受信に影響させない。
+export async function pullUsage(cfg) {
+  const list = await call(cfg, "contents/usage?ref=main");
+  const results = await Promise.allSettled(list.filter(e => e.type === "file" && /^[a-z0-9-]+\.json$/.test(e.name))
+    .map(async e => JSON.parse(await call(cfg, `git/blobs/${e.sha}`, { accept: "application/vnd.github.raw+json" }))));
+  if (results.length && results.every(r => r.status === "rejected")) throw results[0].reason;
+  return results.filter(r => r.status === "fulfilled").map(r => r.value);
+}

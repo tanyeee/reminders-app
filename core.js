@@ -5,7 +5,7 @@ export const DEFAULT_SECTIONS = [
   "3Dプリンターで作りたいもの", "事務処理", "購入", "その他",
 ];
 const DONE_VISIBLE_DAYS = 14;
-const VALID_OPS = new Set(["add", "edit", "check", "uncheck", "move", "delete", "memo"]);
+const VALID_OPS = new Set(["add", "edit", "check", "uncheck", "move", "delete", "restore", "memo"]);
 const TS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{1,6}Z$/;
 
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -53,8 +53,8 @@ function apply(items, sections, op) {
     if (!sections.includes(sec)) sections.push(sec);
     it.pos = posFor(items, sec, p.where ?? "bottom", it.id);
     it.section = sec;
-  } else if (op.op === "delete") {
-    it.deleted = true;
+  } else if (op.op === "delete" || op.op === "restore") {
+    it.deleted = op.op === "delete";
   }
 }
 

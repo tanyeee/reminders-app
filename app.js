@@ -1,6 +1,8 @@
-import { DEFAULT_SECTIONS, cleanText, fold, parseOps, randomHex, visible } from "./core.js";
+import { notebook } from "./list.js";
+import { usagePanel } from "./usage.js";
+import { fold, parseOps, randomHex } from "./core.js";
 import { memoField } from "./memo.js";
-import { DEVICE, explain, sync } from "./github.js";
+import { DEVICE, explain, sync, pullUsage } from "./github.js";
 
 const $ = (id) => document.getElementById(id);
 const SEND_DELAY = 3000;      // 続けて操作した分を1回の commit にまとめる（Actions の実行回数を抑える）
@@ -12,7 +14,7 @@ const store = {
     try { return JSON.parse(localStorage.getItem(`rem.${key}`)) ?? fallback; } catch { return fallback; }
   },
   set(key, value) { localStorage.setItem(`rem.${key}`, JSON.stringify(value)); },
-  clear() { for (const k of ["config", "files", "outbox", "lastSync", "section"]) localStorage.removeItem(`rem.${k}`); },
+  clear() { for (const k of ["config", "files", "outbox", "lastSync", "section", "usage"]) localStorage.removeItem(`rem.${k}`); },
 };
 let config = store.get("config", null);
 let files = store.get("files", {});
@@ -46,6 +48,7 @@ function record(...list) {
 }
 
 // ---------------------------------------------------------------- 同期
+let usageRequest = 0;
 let timer = null, running = false, again = false;
 function schedule(ms) {
   clearTimeout(timer);
@@ -60,6 +63,12 @@ async function runSync() {
   const used = config;
   renderStatus();
   try {
+    const request = ++usageRequest;
+    pullUsage(used).then(data => {
+      if (config !== used || request !== usageRequest) return;
+      usage(data);
+      store.set("usage", data);
+    }).catch(() => {}); // 圏外なら取得日時とともに前回値を表示
     const sending = outbox();
     const got = await sync(used, files, sending);
     if (config !== used) return;               // 同期中に設定が変わった
@@ -83,11 +92,8 @@ async function runSync() {
 }
 
 // ---------------------------------------------------------------- 表示
-function el(tag, props = {}, ...children) {
-  const n = Object.assign(document.createElement(tag), props);
-  n.append(...children);
-  return n;
-}
+const book = notebook(() => state, record);
+const usage = usagePanel();
 
 function renderStatus() {
   const n = outbox().length, s = $("status");
@@ -96,76 +102,18 @@ function renderStatus() {
     + `${at.getHours()}:${String(at.getMinutes()).padStart(2, "0")}`;
   s.textContent = running ? "同期中…" : n ? `未送信 ${n}件` : time ? `${time} 同期済み` : "未同期";
   s.classList.toggle("warn", !running && (n > 0 || !!error));
+  s.title = s.textContent + " ・ 今すぐ同期";
+  s.setAttribute("aria-label", s.title);
+  if (!s.classList.contains("warn") && s.textContent.endsWith("同期済み")) s.textContent = "✓";
   $("error").textContent = error;
   $("error").hidden = !error;
 }
 
-function row(it) {
-  const text = el("button", { className: "text", type: "button", textContent: it.text });
-  text.onclick = () => openEditor(it.id);
-  if (it.kind === "note") return el("li", { className: "note" }, text);
-  const box = el("button", { className: "check", type: "button" });
-  box.setAttribute("role", "checkbox");
-  box.setAttribute("aria-checked", String(it.done));
-  box.setAttribute("aria-label", it.text);
-  box.onclick = () => record([it.done ? "uncheck" : "check", it.id]);
-  return el("li", { className: it.done ? "done" : "" }, box, text);
-}
-
 function render() {
-  const list = visible(state);
-  $("list").replaceChildren(...list.map(({ name, items }) => {
-    const plus = el("button", { className: "plus", type: "button", textContent: "＋" });
-    plus.setAttribute("aria-label", `${name} に追加`);
-    plus.onclick = () => { $("addSection").value = name; store.set("section", name); $("addText").focus(); };
-    const sec = el("section", { className: items.length ? "" : "empty" },
-      el("header", {}, el("h2", { textContent: name }), plus));
-    if (items.length) sec.append(el("ul", {}, ...items.map(row)));
-    return sec;
-  }));
-  fillSections($("addSection"), $("addSection").value || store.get("section", DEFAULT_SECTIONS[0]));
-  memos.forEach((m) => m.update());
+  book.render();
+  memos.forEach(m => m.update());
   renderStatus();
 }
-
-function fillSections(select, value) {
-  select.replaceChildren(...state.sections.map((s) => el("option", { value: s, textContent: s })));
-  select.value = state.sections.includes(value) ? value : DEFAULT_SECTIONS[0];
-}
-
-// ---------------------------------------------------------------- 追加・編集
-$("addSection").onchange = (e) => store.set("section", e.target.value);
-$("addForm").onsubmit = (e) => {
-  e.preventDefault();
-  const text = cleanText($("addText").value);
-  if (!text) return;
-  if (record(["add", randomHex(12), { section: $("addSection").value, text, where: "bottom" }])) $("addText").value = "";
-};
-
-let editing = null;
-function openEditor(id) {
-  const it = state.items.get(id);
-  editing = id;
-  $("editText").value = it.text;
-  fillSections($("editSection"), it.section);
-  $("editor").showModal();
-}
-$("editForm").onsubmit = (e) => {
-  e.preventDefault();
-  const it = state.items.get(editing), text = cleanText($("editText").value), section = $("editSection").value;
-  if (!text) return;
-  const ops = [];
-  if (text !== it.text) ops.push(["edit", it.id, { text }]);
-  if (section !== it.section) ops.push(["move", it.id, { section, where: "bottom" }]);
-  if (!ops.length || record(...ops)) $("editor").close();
-};
-$("editTop").onclick = () => {
-  if (record(["move", editing, { section: state.items.get(editing).section, where: "top" }])) $("editor").close();
-};
-$("editDelete").onclick = () => {
-  if (confirm(`「${state.items.get(editing).text}」を削除しますか？`) && record(["delete", editing])) $("editor").close();
-};
-$("editCancel").onclick = () => $("editor").close();
 
 // ---------------------------------------------------------------- 上と下のメモ
 const memos = [["memoTop", "memo-top"], ["memoBottom", "memo-bottom"]].map(([id, target]) =>
@@ -181,6 +129,7 @@ function openSettings() {
   $("settingsCancel").hidden = $("forget").hidden = !config;
   $("installHint").hidden = navigator.standalone !== false;
   $("settingsError").textContent = "";
+  $("pace").checked = window.remView.get("pace");
   $("dark").checked = window.remView.get("dark");
   $("double").checked = !window.remView.get("single");
   $("settings").showModal();
@@ -198,6 +147,7 @@ $("settingsForm").onsubmit = async (e) => {
     if (changed && outbox().length) throw new Error("未送信");
     const got = await sync(next, changed ? {} : files, []);
     files = got;
+    if (changed) { book.reset(); usage([]); store.set("usage", []); }
     config = next;
     store.set("config", config);
     try { store.set("files", files); } catch { /* 次回取り直せる */ }
@@ -220,6 +170,7 @@ $("forget").onclick = () => {
   store.clear();
   location.reload();
 };
+$("pace").onchange = e => window.remView.set("pace", e.target.checked);
 $("dark").onchange = (e) => window.remView.set("dark", e.target.checked);
 $("double").onchange = (e) => window.remView.set("single", !e.target.checked);
 $("gear").onclick = openSettings;
@@ -233,6 +184,7 @@ document.addEventListener("visibilitychange", () => {
 });
 addEventListener("pagehide", () => memos.forEach((m) => m.flush()));
 addEventListener("online", runSync);
+usage(store.get("usage", []));
 refold();
 render();
 if (config) runSync(); else openSettings();
