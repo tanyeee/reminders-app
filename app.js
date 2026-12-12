@@ -188,4 +188,70 @@ usage(store.get("usage", []));
 refold();
 render();
 if (config) runSync(); else openSettings();
-navigator.serviceWorker?.register("./sw.js");
+
+// データ同期とは別に、表示中のHTMLと実際に制御しているWorkerの版を照合する。
+const sw = navigator.serviceWorker;
+const build = document.querySelector('meta[name="rem-build"]').content;
+const checkButton = $("checkUpdate"), updateStatus = $("updateStatus");
+$("build").textContent = "画面版 " + build.replace("rem-shell-", "");
+let readyToReload = false, checking = false, reloadTimer;
+function applyUpdate() {
+  clearTimeout(reloadTimer);
+  if (!readyToReload || document.hidden) return;
+  if (document.querySelector("dialog[open], textarea:focus, input:focus, .unsaved, .toast:not([hidden])")
+      || [...document.querySelectorAll(".draft")].some(el => el.value)
+      || memos.some(m => m.busy()) || (running && outbox().length)) {
+    updateStatus.textContent = "新版を取得しました。設定を閉じて入力を終えると反映します。";
+    reloadTimer = setTimeout(applyUpdate, 1000);
+    return;
+  }
+  readyToReload = false;
+  location.reload();
+}
+function askVersion() {
+  sw.controller?.postMessage("rem-build");
+}
+async function checkUpdate() {
+  if (checking || document.hidden) return;
+  checking = checkButton.disabled = true;
+  updateStatus.textContent = "画面の更新を確認中…";
+  try {
+    const reg = await sw.register("./sw.js", { updateViaCache: "none" });
+    if (!reg.installing) await reg.update();
+    const worker = reg.installing || reg.waiting;
+    if (worker) {
+      updateStatus.textContent = "画面を取得中…";
+      worker.addEventListener("statechange", () => {
+        if (worker.state === "redundant") updateStatus.textContent = "取得に失敗しました。後でもう一度お試しください。";
+        if (worker.state === "activated") askVersion();
+      });
+    } else {
+      updateStatus.textContent = "更新の確認が完了しました。";
+      askVersion();
+    }
+  } catch {
+    updateStatus.textContent = "更新を確認できません。接続を確認してお試しください。";
+  } finally {
+    checking = checkButton.disabled = false;
+  }
+}
+if (sw) {
+  sw.addEventListener("message", event => {
+    if (event.source !== sw.controller || !event.data?.remBuild) return;
+    readyToReload = event.data.remBuild !== build;
+    if (readyToReload) applyUpdate();
+    else updateStatus.textContent = "最新の画面です。";
+  });
+  sw.addEventListener("controllerchange", askVersion);
+  checkButton.onclick = checkUpdate;
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) { applyUpdate(); checkUpdate(); }
+  });
+  addEventListener("pageshow", e => { if (e.persisted) checkUpdate(); });
+  addEventListener("online", checkUpdate);
+  askVersion();
+  checkUpdate();
+} else {
+  checkButton.disabled = true;
+  updateStatus.textContent = "この環境では自動更新を利用できません。";
+}

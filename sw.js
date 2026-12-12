@@ -1,19 +1,44 @@
-// 画面のファイルだけを控える。GitHub API の応答やトークンには触らない。
-const CACHE = "rem-shell-8f5f49ba79e7";
+// GitHub API は対象外。画面一式がそろったときだけ新しい版へ切り替える。
+const CACHE = "rem-shell-d94ffcaf7feb";
 const SHELL = ["./", "./style.css", "./app.js", "./core.js", "./github.js", "./memo.js", "./list.js", "./usage.js", "./notebook.css", "./view.js", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png"];
+const root = new URL("./", self.location.href);
+const files = new Set(SHELL.map(path => new URL(path, root).href));
 
-self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // 配信直後に旧版のHTMLと新版のJSが混在しないよう、版別URLから取得する。
+    await Promise.all([...files].map(async key => {
+      const url = new URL(key);
+      url.searchParams.set("rem-build", CACHE);
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("画面ファイルを取得できません");
+      if (key === root.href && !(await res.clone().text()).includes('name="rem-build" content="' + CACHE + '"'))
+        throw new Error("配信中の画面と版が異なります");
+      await cache.put(key, res);
+    }));
+    await self.skipWaiting();
+  })());
 });
-self.addEventListener("activate", (e) => {
-  // 同じ github.io にある別アプリの控えは消さない
-  e.waitUntil(caches.keys()
-    .then((ks) => Promise.all(ks.filter((k) => k.startsWith("rem-shell-") && k !== CACHE).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    await self.clients.claim();
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith("rem-shell-") && k !== CACHE).map(k => caches.delete(k)));
+  })());
 });
-self.addEventListener("fetch", (e) => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  e.respondWith(caches.open(CACHE).then(async (c) =>
-    (await c.match(e.request, { ignoreSearch: true })) || fetch(e.request)));
+self.addEventListener("message", event => {
+  if (event.data === "rem-build") event.source?.postMessage({ remBuild: CACHE });
+});
+self.addEventListener("fetch", event => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== "GET" || url.origin !== root.origin) return;
+  url.search = "";
+  url.hash = "";
+  if (url.href === new URL("index.html", root).href) url.href = root.href;
+  if (!files.has(url.href)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    return await cache.match(url.href) || fetch(event.request, { cache: "reload" });
+  })());
 });

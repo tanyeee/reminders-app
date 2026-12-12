@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="rem-build" content="rem-shell-d94ffcaf7feb">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
@@ -54,6 +55,8 @@
     <label class="switch">ダークモード<input id="dark" type="checkbox" role="switch"></label>
     <label class="switch">週間ペースを表示<input id="pace" type="checkbox" role="switch"></label>
     <label class="switch wide">2段で表示<input id="double" type="checkbox" role="switch"></label>
+    <div class="actions sub"><button id="checkUpdate" type="button">画面の更新を確認</button><small id="build"></small></div>
+    <p id="updateStatus" role="status"></p>
     <div class="actions sub"><button id="forget" class="danger" type="button">この端末から消去</button></div>
   </form>
 </dialog>

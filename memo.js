@@ -48,5 +48,5 @@ export function memoField(box, get, save) {
   box.addEventListener("compositionend", () => { composing = false; });
   box.addEventListener("blur", () => { composing = false; flush(); });
   addEventListener("resize", fit);
-  return { update, flush };
+  return { update, flush, busy: () => dirty || composing || saving };
 }
