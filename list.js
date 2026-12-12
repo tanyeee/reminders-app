@@ -123,13 +123,14 @@ export function notebook(get, save) {
     done.append(node("summary", ""), node("ul", ""));
     const entry = node("div", "entry"), input = node("textarea", "draft");
     input.rows = 1;
-    input.placeholder = "項目を追加";
+    input.placeholder = " "; // 空欄の高さだけをCSSで調整
+    entry.title = name + " に追加";
     input.enterKeyHint = "next";
     input.setAttribute("aria-label", name + " に追加");
     entry.append(node("span", "", "＋"), input);
     entry.onclick = () => start(name);
     sec.append(header, ul, entry, done);
-    input.onfocus = () => { current = name; sec.classList.add("adding"); };
+    input.onfocus = () => { current = name; sec.classList.add("adding"); fit(input); };
     input.oninput = () => fit(input);
     async function commit() {
       const raw = input.value;

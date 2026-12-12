@@ -1,9 +1,21 @@
 // 端末ごとに取得できるサービスが違うため、取得時刻はサービス別に比較する。
 export function usagePanel() {
   const box = document.querySelector("#usage");
-  const toggle = box.querySelector("summary"), rows = box.querySelector(".windows");
-  const more = box.querySelector("button"), extra = box.querySelector(".extra");
+  const stamp = box.querySelector("#top small"), rows = box.querySelector(".windows");
+  const more = box.querySelector("#moreUsage"), extra = box.querySelector(".extra");
+  const weekly = box.querySelector("#weekly"), meters = box.querySelector("#meters");
+  function expand(open) {
+    meters.hidden = !open;
+    weekly.setAttribute("aria-expanded", String(open));
+    if (!open) {
+      extra.hidden = true;
+      more.textContent = "詳細";
+      more.setAttribute("aria-expanded", "false");
+    }
+  }
+  weekly.onclick = () => expand(meters.hidden);
   more.onclick = () => {
+    expand(true);
     extra.hidden = !extra.hidden;
     more.textContent = extra.hidden ? "詳細" : "閉じる";
     more.setAttribute("aria-expanded", String(!extra.hidden));
@@ -38,6 +50,7 @@ export function usagePanel() {
         time.textContent = expired ? "更新待ち" : Number.isFinite(reset)
           ? new Date(reset).toLocaleString("ja-JP",{weekday:"short",hour:"2-digit",minute:"2-digit"}) : "未取得";
         time.title = "リセット予定";
+        time.setAttribute("aria-label", "リセット予定 " + time.textContent);
         if (age >= 30 || expired) line.classList.add("old");
         if (label === "週間") {
           rows.append(line);
@@ -62,9 +75,9 @@ export function usagePanel() {
       }
     }
     const age = Math.max(...ages);
-    toggle.lastElementChild.textContent = !ages.length ? "未取得" : (ages.length < 2 ? "一部未取得 ・ " : "") +
+    stamp.textContent = !ages.length ? "未取得" : (ages.length < 2 ? "一部未取得 ・ " : "") +
       (age < 1 ? "たった今" : age < 60 ? age + "分前" : Math.floor(age/60) + "時間前");
-    toggle.lastElementChild.classList.toggle("old", age >= 30);
+    stamp.classList.toggle("old", age >= 30);
   }
   update();
   setInterval(() => update(), 60000);

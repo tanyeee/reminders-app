@@ -20,18 +20,20 @@
 <link rel="stylesheet" href="./notebook.css">
 </head>
 <body>
-<header id="top">
-  <h1>リマインダー</h1>
-  <button id="status" type="button" aria-live="polite" title="今すぐ同期"></button>
-  <button id="gear" type="button">設定</button>
-</header>
+<div id="usage">
+  <div id="top">
+    <button id="weekly" type="button" aria-expanded="true" aria-controls="meters">週間使用率</button>
+    <small></small>
+    <button id="moreUsage" type="button" aria-expanded="false" aria-controls="extraUsage">詳細</button>
+    <button id="status" type="button" aria-live="polite" title="今すぐ同期"></button>
+    <button id="gear" type="button">設定</button>
+  </div>
+  <div id="meters">
+    <div class="windows"></div>
+    <div class="extra" id="extraUsage" hidden></div>
+  </div>
+</div>
 <p id="error" role="alert" hidden></p>
-<details id="usage" open>
-  <summary>週間使用率 <small></small></summary>
-  <div class="windows"></div>
-  <div class="caption">右端はリセット予定 <button type="button" aria-expanded="false">詳細</button></div>
-  <div class="extra" hidden></div>
-</details>
 <textarea id="memoTop" class="memo" rows="1" placeholder="メモ…" maxlength="20000" aria-label="上部のメモ"></textarea>
 <main id="list"></main>
 <textarea id="memoBottom" class="memo" rows="1" placeholder="メモ…" maxlength="20000" aria-label="下部のメモ"></textarea>
