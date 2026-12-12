@@ -88,17 +88,44 @@ export function notebook(get, save) {
   });
   toast.append(undo);
   const menu = node("dialog", "move");
-  const select = node("select", "");
-  select.setAttribute("aria-label", "移動先");
+  menu.setAttribute("aria-label", "項目の操作");
+  const destinations = node("div", "destinations");
+  destinations.id = "destinations";
+  const destination = node("span", "");
+  const picker = button("destination", "", "移動先", () => {
+    setExpanded(destinations.hidden);
+    if (!destinations.hidden) destinations.querySelector('[aria-pressed="true"]')?.focus();
+  });
+  picker.setAttribute("aria-controls", destinations.id);
+  picker.append(node("span", "", "移動先"), destination);
+  function setExpanded(open) {
+    destinations.hidden = !open;
+    picker.setAttribute("aria-expanded", String(open));
+  }
+  function choose(section) {
+    destination.textContent = section;
+    picker.setAttribute("aria-label", "移動先 " + section);
+    for (const option of destinations.children)
+      option.setAttribute("aria-pressed", String(option.textContent === section));
+    setExpanded(false);
+  }
   function move(where) {
     menu.close();
-    save(["move", moving, { section: select.value, where }]);
+    save(["move", moving, { section: destination.textContent, where }]);
   }
-  menu.append(node("strong", "", "項目を移動"), select,
+  menu.append(picker, destinations,
     button("", "先頭へ", "先頭へ移動", () => move("top")),
     button("", "末尾へ", "末尾へ移動", () => move("bottom")),
     button("danger", "削除", "削除", () => { menu.close(); remove(moving); }),
     button("", "閉じる", "閉じる", () => menu.close()));
+  menu.oncancel = e => {
+    if (!destinations.hidden) { e.preventDefault(); setExpanded(false); picker.focus(); }
+  };
+  menu.onclick = e => {
+    if (e.target !== menu) return;
+    const r = menu.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) menu.close();
+  };
   document.body.append(menu, toast);
 
   async function remove(id) {
@@ -117,8 +144,9 @@ export function notebook(get, save) {
   }
   function group(name) {
     const sec = node("section", ""), header = node("header", "");
-    header.append(node("h2", "", name), button("plus", "＋", name + " に追加", () => start(name)));
-    header.onclick = () => start(name);
+    const heading = node("h2", "");
+    heading.append(button("sectionTitle", name, name + " に追加", () => start(name)));
+    header.append(heading);
     const ul = node("ul", "active"), done = node("details", "completed");
     done.append(node("summary", ""), node("ul", ""));
     const entry = node("div", "entry"), input = node("textarea", "draft");
@@ -212,8 +240,11 @@ export function notebook(get, save) {
     };
     const actions = () => {
       moving = id;
-      select.replaceChildren(...get().sections.map(s => new Option(s, s)));
-      select.value = item().section;
+      destinations.replaceChildren(...get().sections.map(s => button("", s, s, () => {
+        choose(s);
+        picker.focus();
+      })));
+      choose(item().section);
       menu.showModal();
     };
     li.oncontextmenu = e => {

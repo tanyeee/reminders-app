@@ -37,12 +37,13 @@ progress::-webkit-progress-value { border-radius:8px; background:var(--codex); }
 .preview { cursor:text; }
 a,.pencil { color:var(--accent); text-underline-offset:3px; }
 .pencil { min-width:28px; }
-section:not(.empty) h2 { color:var(--accent); }
+section h2 { width:100%; color:var(--accent); }
+.sectionTitle { display:block; width:100%; min-height:30px; text-align:left; font:inherit; color:inherit; }
+.sectionTitle:active { opacity:.65; }
 ul { border:none; border-radius:10px; }
 .active:not(:empty) { border-radius:10px 10px 0 0; }
 .entry { display:flex; align-items:center; background:var(--card); border-radius:0 0 10px 10px; cursor:text; }
 .entry span { text-align:center; flex:none; width:var(--hit); color:var(--accent); }
-section:not(.empty) .plus { display:none; }
 .entry span { opacity:.7; }
 .entry:focus-within span,.entry:hover span { opacity:1; }
 @media (hover:hover) {
@@ -63,8 +64,53 @@ li.unsaved { box-shadow:inset 0 -2px var(--danger); }
 @media (hover:none) { .trash { display:none; } .more { width:44px; } }
 li.swiping { background:var(--error-bg); box-shadow:inset -8px 0 var(--danger); }
 .completed summary { color:var(--dim); font-size:.88em; padding:8px 4px; }
-.move[open] { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.move strong,.move select { grid-column:1/-1; }
-.move button,.move select { min-height:var(--hit); background:var(--card); border-radius:8px; }
 .toast { position:fixed; z-index:4; bottom:calc(18px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); white-space:nowrap; background:#243f39; color:white; padding:4px 16px; border-radius:15px; box-shadow:0 4px 14px #0002; }
 .toast button { margin-left:16px; font-weight:600; height:var(--hit); color:#a4f4d4; }
+
+/* モーダルの既定の上下位置で行が引き伸ばされないよう高さを内容で決める。 */
+dialog.move[open] {
+  --row: 32px;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(320px, 92vw);
+  height: fit-content;
+  min-height: 0;
+  max-height: 85vh;
+  max-height: 85dvh;
+  overflow: auto;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 6px;
+  box-shadow: 0 10px 36px #0003;
+}
+.move button {
+  min-height: var(--row);
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: var(--card);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.move .destination, .move .destinations { grid-column: 1 / -1; }
+.move .destination {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.destination span:first-child { color: var(--dim); flex: none; }
+.destination span:last-child { flex: 1; font-weight: 600; }
+.destination::after { content: "▾"; color: var(--accent); }
+.destination[aria-expanded=true]::after { content: "▴"; }
+.destinations { max-height: 38vh; overflow: auto; overscroll-behavior: contain; }
+.destinations button { width: 100%; text-align: left; background: transparent; }
+.destinations [aria-pressed=true] { color: var(--accent); font-weight: 600; }
+.destinations [aria-pressed=true]::after { content: "✓"; float: right; }
+.move button:active { background: var(--bar); }
+@media (hover:hover) { .move button:hover { background: var(--bar); } }
+@media (pointer:coarse) { dialog.move[open] { --row: 38px; } .move button { font-size: 15px; } }

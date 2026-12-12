@@ -1,5 +1,5 @@
 // GitHub API は対象外。画面一式がそろったときだけ新しい版へ切り替える。
-const CACHE = "rem-shell-f69380cc6329";
+const CACHE = "rem-shell-6ab601a7b165";
 const SHELL = ["./", "./style.css", "./app.js", "./core.js", "./github.js", "./memo.js", "./list.js", "./usage.js", "./notebook.css", "./view.js", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png"];
 const root = new URL("./", self.location.href);
 const files = new Set(SHELL.map(path => new URL(path, root).href));

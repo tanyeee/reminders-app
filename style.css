@@ -28,8 +28,6 @@ section { margin-top: 3px; }
 section header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 h2 { font-size: 16px; margin: 0; }
 section.empty { margin-top: 0; }
-section.empty h2 { color: var(--dim); font-weight: 500; }
-.plus { width: 44px; height: 44px; margin-right: -10px; color: var(--accent); font-size: 20px; }
 ul { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 li { display: flex; align-items: flex-start; }
 .text { flex: 1; min-width: 0; text-align: left; padding: 11px 14px 11px 0; overflow-wrap: anywhere; user-select: text; }
@@ -120,9 +118,8 @@ dialog .wide { display: none; }
   body #memoBottom { margin-top: 8px; }
   body textarea.memo:placeholder-shown:not(:focus) { background: transparent; }
   #list section { margin: 0; }
-  #list section header { min-height: var(--hit); padding-left: 12px; }
+  #list .sectionTitle { min-height: var(--hit); padding-left: 12px; }
   #list h2 { font: inherit; font-weight: 600; }
-  #list section .plus { display: grid; place-items: center; flex: none; margin: 0; font-size: 21px; font-weight: 400; }
   #list section:not(.adding) .entry { display: none; }
   #list section:not(.adding) .active:not(:empty), #list .active:empty + .entry { border-radius: 10px; }
   #list .check { width: var(--hit); height: var(--hit); }
